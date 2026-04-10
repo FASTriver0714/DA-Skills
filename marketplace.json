@@ -1,0 +1,84 @@
+{
+  "name": "kangmin-data-skills",
+  "displayName": "Kangmin Data Skills",
+  "description": "Production-ready data analysis skills for Claude Copilot - A/B Testing, Statistics, Experimentation",
+  "version": "1.0.0",
+  "owner": {
+    "name": "Kangmin",
+    "url": "https://github.com/FASTriver0714"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FASTriver0714/kangmin-data-skills.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "data-analysis",
+    "statistics",
+    "a-b-testing",
+    "experimentation",
+    "product-analytics",
+    "hypothesis-testing"
+  ],
+  "plugins": [
+    {
+      "name": "ab-test-analyzer",
+      "displayName": "A/B Test Analyzer",
+      "description": "Production-ready A/B test analyzer with automatic statistical test selection. Analyzes binary (conversion rates), continuous (revenue), and ratio metrics. Automatically selects Chi-squared, Fisher's exact, t-test, Welch's t-test, or Mann-Whitney U based on data characteristics.",
+      "version": "1.0.0",
+      "minCopilotVersion": "1.0.0",
+      "source": {
+        "type": "github",
+        "repo": "FASTriver0714/kangmin-data-skills",
+        "path": "skills/ab-test-analyzer"
+      },
+      "category": "data-analysis",
+      "tags": [
+        "ab-test",
+        "statistics",
+        "data-analysis",
+        "experiment",
+        "hypothesis-testing",
+        "power-analysis",
+        "statistical-testing",
+        "conversion-rate",
+        "significance-test",
+        "chi-squared",
+        "t-test",
+        "mann-whitney"
+      ],
+      "documentation": {
+        "readme": "README.md",
+        "methodology": "skills/ab-test-analyzer/references/methodology.md"
+      },
+      "sampleData": [
+        "skills/ab-test-analyzer/sample_data/conversion_test.csv",
+        "skills/ab-test-analyzer/sample_data/revenue_test.csv"
+      ],
+      "languages": ["en", "ko"],
+      "requirements": {
+        "python": "3.8+",
+        "packages": [
+          "numpy",
+          "pandas",
+          "scipy",
+          "matplotlib",
+          "seaborn"
+        ]
+      },
+      "features": [
+        "Automatic statistical test selection",
+        "Binary metric analysis (Chi-squared, Fisher's exact)",
+        "Continuous metric analysis (t-test, Welch's t-test, Mann-Whitney U)",
+        "Ratio metric analysis (zero-inflated, two-part model)",
+        "Power analysis and sample size calculation",
+        "SRM (Sample Ratio Mismatch) detection",
+        "Novelty/Primacy effect detection",
+        "Outlier detection",
+        "Segment analysis",
+        "Business impact projection",
+        "Automated report generation with visualizations"
+      ]
+    }
+  ]
+}
