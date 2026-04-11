@@ -1,416 +1,161 @@
-# Kangmin Data Skills
+# DA-Skills
 
-Production-Ready Data Analysis Skills for Claude Copilot.
+데이터 분석 실무에서 반복되는 분석 패턴을 재사용 가능한 스킬로 모듈화한 컬렉션.
 
-[한국어 버전](#한국어-소개) | [English](#english-introduction)
-
----
-
-## English Introduction
-
-### About This Repository
-
-**kangmin-data-skills** is a collection of professional-grade data analysis skills designed for Claude Copilot users. Each skill is built with real-world production requirements in mind, not just tutorials.
-
-**Philosophy**: Data determines the methodology. Users don't need statistical backgrounds to get correct analysis.
-
-### Available Skills
-
-#### 🔬 **A/B Test Analyzer** (v1.0.0)
-*Production-ready A/B testing analysis with automatic statistical test selection*
-
-- **What it does**: Analyzes A/B test results end-to-end (design → execution monitoring → post-analysis → decision-making)
-- **Key feature**: Automatically selects the right statistical test based on your data type
-- **Supports**: Binary metrics (conversion rates), continuous metrics (revenue, time), and ratio metrics (ARPU)
-
-**Supported Test Methods**:
-| Data Type | Condition | Test Method | Effect Size |
-|-----------|-----------|------------|------------|
-| **Binary** | Basic | Chi-squared | Cramér's V |
-| Binary | Small sample | Fisher's exact | Cramér's V |
-| Binary | 3+ groups | Chi-squared + Bonferroni | Cramér's V |
-| **Continuous** | Normal + Equal variance | Independent t-test | Cohen's d |
-| Continuous | Normal + Unequal variance | Welch's t-test | Cohen's d |
-| Continuous | Non-normal | Mann-Whitney U | r |
-| **Ratio** | Zero-inflated | Two-part model | Mixed |
-
-### Installation
-
-```bash
-# Via Claude Copilot marketplace
-/plugins add FASTriver0714/kangmin-data-skills
-
-# Or manually clone
-git clone https://github.com/FASTriver0714/kangmin-data-skills.git
-```
-
-### Quick Start
-
-#### 1. Pre-Experiment Design (Power Analysis)
-
-```
-@ab-test-analyzer: I want to improve conversion rate from 5% to 6%.
-Daily traffic: 10,000 users.
-Timeline: 2 weeks.
-
-What sample size do I need?
-```
-
-**Output**: Required sample size, expected experiment duration, detectable effect size
-
-#### 2. Post-Experiment Analysis
-
-```
-@ab-test-analyzer: Analyze my A/B test results.
-
-Control: 80 conversions / 5,000 users
-Treatment: 105 conversions / 5,000 users
-
-What should I do?
-```
-
-**Output**: 
-- Statistical test (Chi-squared selected + reason)
-- p-value, confidence interval, effect size
-- Business impact (yearly revenue projection)
-- Go/No-Go recommendation
-
-#### 3. Revenue Metric Analysis (Zero-Inflated Data)
-
-```
-@ab-test-analyzer: I have revenue data with lots of zeros.
-
-Data: group (A, B), revenue (with many 0s)
-Format: sample_data.csv
-
-Analyze the impact of new UI on user revenue.
-```
-
-**Output**:
-- Two-part analysis: conversion rate ↑ X% + purchase amount ↑ Y%
-- Comprehensive report with visualizations
+[한국어](#한국어) | [English](#english)
 
 ---
 
-## 한국어 소개
+## 한국어
 
+### 이 레포지토리에 대해
 
-### 포함된 스킬
+**DA-Skills**는 데이터 분석가가 실무에서 자주 수행하는 분석 작업을 표준화하고 자동화한 스킬 모음이다. 각 스킬은 "데이터 투입 → 자동 진단 → 분석 실행 → 리포트 생성"의 파이프라인을 따르며, 통계학 배경 없이도 올바른 방법론이 적용되도록 설계했다.
 
-#### 🔬 **A/B Test Analyzer** (v1.0.0)
-*자동 통계 검정 선택으로 A/B 테스트 분석*
+**핵심 원칙**: 데이터가 방법론을 결정한다. 사용자가 검정 방법이나 분석 단위를 직접 선택할 필요 없이, 데이터의 특성을 먼저 진단한 뒤 최적의 방법을 자동으로 적용한다.
 
-- **기능**: A/B 테스트의 전체 라이프사이클 분석 (사전 설계 → 실행 모니터링 → 사후 분석 → 의사결정)
-- **핵심 특징**: 데이터 특성에 맞게 자동으로 최적의 통계 검정 선택
-- **지원**: 이진형 지표(전환율), 연속형 지표(매출, 시간), 비율형 지표(ARPU)
+### 스킬 목록
+
+| 스킬 | 설명 | 주요 기능 | 상태 |
+|------|------|----------|------|
+| [A/B Test Analyzer](./skills/ab-test-analyzer/SKILL.md) | A/B 테스트 전체 라이프사이클 분석 | 자동 검정 선택, Power Analysis, SRM 검증, 비즈니스 임팩트 추정 | v1.0.0 ✅ |
+| [Cohort Analysis](./skills/cohort-analysis/cohort-analysis-SKILL.md) | 코호트 리텐션 분석 및 행동 기반 세분화 | 자동 기간 판단, 리텐션 히트맵, 행동 코호트 비교 | v1.0.0 ✅ |
+
+### 각 스킬 요약
+
+#### A/B Test Analyzer
+
+A/B 테스트의 실험 설계부터 사후 분석, 의사결정까지 전 과정을 자동화한다.
+
+**자동 검정 선택 로직**: 데이터 타입(이진형/연속형/비율형)과 분포 특성(정규성, 등분산)을 진단하여 적절한 통계 검정을 자동으로 선택한다.
+
+| 지표 유형 | 조건 | 검정 방법 |
+|----------|------|----------|
+| 이진형 (전환율, 클릭률) | 기본 / 소표본 | Chi-squared / Fisher's exact |
+| 연속형 (매출, 체류시간) | 정규+등분산 / 정규+이분산 / 비정규 | t-test / Welch's t-test / Mann-Whitney U |
+| 비율형 (ARPU, 0이 많은 데이터) | Zero-inflated | Two-part model |
+
+**분석 파이프라인**: 실험 설계(Power Analysis) → 유효성 검증(SRM, Novelty Effect, 이상치) → 통계 검정 → 효과 크기 + 비즈니스 임팩트 → Go/No-Go 판단
+
+자세한 사용법은 [SKILL.md](./skills/ab-test-analyzer/SKILL.md), 통계 방법론은 [methodology.md](./skills/ab-test-analyzer/references/methodology.md) 참고.
+
+#### Cohort Analysis
+
+사용자 코호트별 리텐션을 분석하고, 행동 기반 세분화를 통해 핵심 이탈 구간과 개선 포인트를 도출한다.
+
+**자동 기간 판단**: 데이터 전체 기간에 따라 일별/주별/월별 리텐션 단위를 자동 결정한다.
+
+| 데이터 기간 | 분석 단위 |
+|------------|----------|
+| ≤ 30일 | 일별 (Day 0, 1, 2...) |
+| 31~90일 | 주별 (Week 0, 1, 2...) |
+| 90일 초과 | 월별 (Month 0, 1, 2...) |
+
+**시간 기반 코호트**: 가입월(또는 첫 이벤트) 기준 코호트 → 리텐션 테이블 → 히트맵 + 리텐션 커브 시각화
+
+**행동 기반 코호트**: 사용자 정의 조건(예: "첫 7일 내 3회 이상 구매")으로 코호트를 나눠 리텐션을 비교하고, 핵심 행동(Aha Moment)을 발견한다.
+
+자세한 사용법은 [cohort-analysis-SKILL.md](./skills/cohort-analysis/cohort-analysis-SKILL.md) 참고.
 
 ### 설치 방법
 
 ```bash
-# Claude Copilot 마켓플레이스에서
-/plugins add FASTriver0714/kangmin-data-skills
+# Claude Code 플러그인으로 설치
+/plugins add FASTriver0714/DA-Skills
 
 # 또는 직접 클론
-git clone https://github.com/FASTriver0714/kangmin-data-skills.git
+git clone https://github.com/FASTriver0714/DA-Skills.git
 ```
 
-### 빠른 시작
-
-#### 1. 실험 사전 설계 (표본 크기 계산)
-
-```
-@ab-test-analyzer: 현재 구매 전환율이 5%인데, 6%로 개선하고 싶어.
-일일 트래픽: 10,000명
-실험 기간: 2주 예정
-
-필요한 표본 크기를 계산해줄 수 있나?
-```
-
-**결과**: 필요 표본 크기, 예상 실험 기간, 통계적 파워
-
-#### 2. 실험 완료 후 분석
-
-```
-@ab-test-analyzer: 3주간 진행한 A/B 테스트 결과분석해줄 수 있나?
-
-컨트롤 그룹: 구매 80명 / 5,000명
-변형 그룹: 구매 105명 / 5,000명
-
-어떻게 판단해야 할까?
-```
-
-**결과**:
-- 통계 검정 방법 선택 (Chi-squared 테스트 + 선택 근거)
-- p-value, 신뢰구간, 효과 크기
-- 비즈니스 임팩트 (연간 환산 매출 증대)
-- Go/No-Go 판단
-
-#### 3. 매출 지표 분석 (0이 많은 데이터)
-
-```
-@ab-test-analyzer: 신규 UI 개선이 사용자 매출에 미친 영향을 분석해줄 수 있나?
-
-데이터: group (A, B), revenue (0이 많음)
-형식: sample_data.csv
-
-Two-part 모델로 분석해줄 수 있나?
-```
-
-**결과**:
-- Part 1: 구매 여부 비교 (구매율 X% ↑)
-- Part 2: 구매액 비교 (구매액 Y% ↑)
-- 종합 리포트 및 시각화
-
----
-
-## 📚 A/B Test Analyzer - 기능 설명
-
-### 4가지 단계 분석
-
-#### 1️⃣ 실험 설계 (Pre-Test)
-- 표본 크기 계산 (Power Analysis)
-- 필요 실험 기간 추정
-- A/A 테스트 가이드
-
-#### 2️⃣ 자동 검정 선택
-데이터를 먼저 진단하고 적절한 검정을 자동 선택:
-
-- **이진형** (전환율, 클릭률)
-  - 기본: Chi-squared test
-  - 소표본: Fisher's exact test
-
-- **연속형** (매출, 체류시간)
-  - 정규 + 등분산: t-test
-  - 정규 + 이분산: Welch's t-test
-  - 비정규: Mann-Whitney U test
-
-- **비율형** (ARPU, 0이 많은 데이터)
-  - Two-part model: 0 비율 비교 + 0 제외 후 연속형 검정
-
-#### 3️⃣ 유효성 검증
-- SRM (Sample Ratio Mismatch) 체크
-- Novelty/Primacy Effect 탐지
-- 이상치 검출
-- 세그먼트별 분석
-
-#### 4️⃣ 의사결정 지원
-- 통계적 유의성 + 실질적 유의성 구분
-- Go/No-Go 추천
-- 비즈니스 임팩트 예측
-- 마크다운 리포트 + 시각화 자동 생성
-
-### 출력 리포트 구성
-
-1. **Executive Summary** — 한 줄 결론
-2. **실험 설계 요약** — 표본, 기간, 지표
-3. **데이터 품질 검증** — SRM, 이상치 등
-4. **선택된 검정 방법** — 방법 + 선택 근거
-5. **통계 결과** — p-value, 신뢰구간, 효과 크기
-6. **시각화** — 비교 바차트, 신뢰구간 플롯
-7. **세그먼트 분석** — 디바이스, 유저 타입별
-8. **비즈니스 임팩트** — 연간 매출 환산
-9. **권고사항** — 다음 단계
-
----
-
-## 📂 디렉토리 구조
-
-```
-kangmin-data-skills/
-├── README.md                  # 이 파일
-├── LICENSE                    # MIT License
-├── marketplace.json           # 플러그인 마켓플레이스 메타데이터
-├── .gitignore                
-└── skills/
-    └── ab-test-analyzer/
-        ├── SKILL.md           # 스킬 설명 (트리거 키워드 포함)
-        ├── scripts/
-        │   ├── analyzer.py           # 메인: 데이터 진단 → 검정 선택 → 실행
-        │   ├── power_analysis.py     # 표본 크기/파워 분석
-        │   ├── validity_checks.py    # SRM, novelty effect 검사
-        │   └── report_generator.py   # 리포트 + 시각화 생성
-        ├── references/
-        │   └── methodology.md        # 통계 방법론 + 검정 선택 로직
-        └── sample_data/
-            ├── conversion_test.csv   # 이진형 지표 샘플
-            └── revenue_test.csv      # 연속형 지표 샘플
-```
-
----
-
-## 🛠️ 기술 스택
+### 기술 스택
 
 - **Python 3.8+**
-- **scipy**: 통계 검정 (stats)
-- **numpy**: 수치 계산
-- **pandas**: 데이터 처리
-- **matplotlib / seaborn**: 시각화
-
-### 의존성 설치
+- scipy (통계 검정), numpy (수치 계산), pandas (데이터 처리)
+- matplotlib, seaborn (시각화)
 
 ```bash
 pip install numpy pandas scipy matplotlib seaborn
 ```
 
----
-
-## 📖 사용 예시
-
-### Python 스크립트로 직접 사용
-
-```python
-from scripts.analyzer import ABTestAnalyzer
-import pandas as pd
-
-# 데이터 로드
-df = pd.read_csv('skills/ab-test-analyzer/sample_data/conversion_test.csv')
-
-# 그룹별 데이터 분리
-control = df[df['group'] == 'A']['converted'].values
-treatment = df[df['group'] == 'B']['converted'].values
-
-# 분석 실행
-analyzer = ABTestAnalyzer(alpha=0.05, verbose=True)
-result = analyzer.analyze(control, treatment, group_names=("Control", "Treatment"))
-
-# 결과 해석
-if result['is_significant']:
-    print(f"✅ 통계적으로 유의미한 결과")
-    print(f"효과 크기 ({result['effect_size_name']}): {result['effect_size']:.4f}")
-else:
-    print(f"❌ 유의미한 차이 없음")
-```
-
-### Power Analysis 예시
-
-```python
-from scripts.power_analysis import PowerAnalysis
-
-pa = PowerAnalysis(alpha=0.05, power=0.80)
-
-# 이진형 지표 표본 크기 계산
-sample_size = pa.sample_size_for_proportions(
-    baseline_rate=0.05,
-    mde=0.01  # 1% 포인트 증가
-)
-
-print(f"필요 표본: {sample_size['total_sample_size']:,} 명")
-print(f"A그룹: {sample_size['control_sample_size']:,}, B그룹: {sample_size['treatment_sample_size']:,}")
-```
-
----
-
-## 📊 지원하는 검정 방법
-
-| # | 지표 유형 | 조건 | 검정 방법 | 효과 크기 |
-|---|---------|------|---------|---------|
-| 1 | **이진형** | 기본 | Chi-squared | Cramér's V |
-| 2 | 이진형 | 소표본 E<5 | Fisher's exact | Cramér's V |
-| 3 | 이진형 | 3+ 그룹 | Chi-squared + Bonferroni | Cramér's V |
-| 4 | **연속형** | 정규 + 등분산 | t-test | Cohen's d |
-| 5 | 연속형 | 정규 + 이분산 | Welch's t-test | Cohen's d |
-| 6 | 연속형 | 비정규 | Mann-Whitney U | r |
-| 7 | 연속형 | 3+ 그룹 | ANOVA / K-W test | η |
-| 8 | **비율형** | Zero-inflated | Two-part model | 혼합 |
-
----
-
-## 🔍 검정 방법 자동 선택 로직
-
-### 이진형 지표 (전환율, 클릭률)
+### 디렉토리 구조
 
 ```
-기댓값 < 5인 셀이 20% 이상?
-├─ YES → Fisher's Exact Test
-└─ NO  → Chi-squared Test
+DA-Skills/
+├── README.md
+├── LICENSE
+├── marketplace.json
+└── skills/
+    ├── ab-test-analyzer/
+    │   ├── SKILL.md
+    │   ├── scripts/
+    │   │   ├── analyzer.py
+    │   │   ├── power_analysis.py
+    │   │   ├── validity_checks.py
+    │   │   └── report_generator.py
+    │   ├── references/
+    │   │   └── methodology.md
+    │   └── sample_data/
+    │       ├── conversion_test.csv
+    │       └── revenue_test.csv
+    └── cohort-analysis/
+        └── cohort-analysis-SKILL.md
 ```
 
-### 연속형 지표 (매출, 시간)
+### Roadmap
 
-```
-데이터가 정규분포?
-├─ YES
-│  └─ 두 그룹의 분산이 같은가?
-│     ├─ YES → Independent t-test
-│     └─ NO  → Welch's t-test
-│
-└─ NO → Mann-Whitney U Test (비모수)
-```
-
-### 비율형 지표 (0이 30% 이상)
-
-```
-Part 1: 0 여부 비교 (Chi-squared)
-├─ 구매 여부 차이 검정
-│
-Part 2: 0 제외 후 연속형 (Mann-Whitney U)
-├─ 구매액 차이 검정
-│
-최종: Part1 × Part2 효과 통합
-```
-
-자세한 설명은 [methodology.md](./skills/ab-test-analyzer/references/methodology.md)를 참고하세요.
-
----
-
-## 🎯 의사결정 기준
-
-| p-value | 효과 크기 | 권고 |
-|---------|----------|------|
-| < 0.05 | 큼 (d > 0.5) | ✅ **GO** |
-| < 0.05 | 작음 (d < 0.2) | ⚠️ **CONTINUE** |
-| ≥ 0.05 | - | ❌ **NO-GO** |
-
----
-
-## 📚 참고 자료
-
-- [Methodology Guide](./skills/ab-test-analyzer/references/methodology.md) - 통계 방법론 상세 설명
-- [SKILL.md](./skills/ab-test-analyzer/SKILL.md) - 스킬 사용 설명
-- [Sample Data](./skills/ab-test-analyzer/sample_data/) - 테스트 데이터
-
-### 학술 참고문헌
-
-1. Cohen, J. (1988). Statistical Power Analysis for the Behavioral Sciences.
-2. Fay, M. P., & Proschan, M. A. (2010). Wilcoxon–Mann–Whitney or t-test?
-3. Fisher, R. A. (1935). The design of experiments.
-4. Evan Miller's Blog - "How Not to Run an A/B Test"
-
----
-
-## 🤝 기여 방법
-
-버그 리포트, 기능 제안, 개선사항은 GitHub Issues를 통해 알려주세요.
-
----
-
-## 📄 라이센스
-
-MIT License - 자유롭게 사용, 수정, 배포 가능합니다.
-
----
-
-## 👨‍💼 About Author
-
-**Kangmin (강민)** - Data Analyst & Statistics Enthusiast
-
-- 실무 데이터 분석 경험 기반 스킬 개발
-- 통계 방법론을 비전공자도 이해하기 쉽게 전달하는 것이 목표
-
-📧 Contact: [GitHub Profile](https://github.com/FASTriver0714)
-
----
-
-## 📈 Roadmap
-
-- [ ] 다중 변형 A/B/C/D 테스트 분석
-- [ ] 세그먼트별 이질성 분석 (Heterogeneous Treatment Effects)
-- [ ] 시계열 분석 (Interrupted Time Series Design)
-- [ ] Bayesian A/B Testing 옵션
+- [ ] Funnel Analysis — 퍼널 단계별 전환율 분석 및 이탈 구간 진단
+- [ ] RFM Segmentation — 고객 세분화 및 세그먼트별 전략 제안
+- [ ] Time Series Anomaly Detection — 지표 이상 탐지 및 알림
+- [ ] Bayesian A/B Testing — 기존 A/B Test Analyzer에 베이지안 옵션 추가
 - [ ] 인터랙티브 대시보드 (Streamlit)
 
 ---
 
-**Version**: 1.0.0  
-**Last Updated**: 2026-04-10  
-**Status**: Production Ready ✅
+## English
+
+### About This Repository
+
+**DA-Skills** is a collection of standardized, reusable data analysis skills. Each skill follows a consistent pipeline — data ingestion → automatic diagnosis → analysis execution → report generation — so the right methodology is applied without requiring a statistics background.
+
+**Core Principle**: Data determines the methodology. Each skill diagnoses data characteristics first, then automatically selects the optimal method.
+
+### Available Skills
+
+| Skill | Description | Key Features | Status |
+|-------|-------------|-------------|--------|
+| [A/B Test Analyzer](./skills/ab-test-analyzer/SKILL.md) | End-to-end A/B test lifecycle analysis | Auto test selection, Power Analysis, SRM validation, business impact estimation | v1.0.0 ✅ |
+| [Cohort Analysis](./skills/cohort-analysis/cohort-analysis-SKILL.md) | Cohort retention analysis with behavioral segmentation | Auto period detection, retention heatmap, behavioral cohort comparison | v1.0.0 ✅ |
+
+### Installation
+
+```bash
+# Via Claude Code plugin
+/plugins add FASTriver0714/DA-Skills
+
+# Or clone directly
+git clone https://github.com/FASTriver0714/DA-Skills.git
+```
+
+See each skill's SKILL.md for detailed usage and examples.
+
+---
+
+## 참고 자료
+
+- Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences.*
+- Fay, M. P., & Proschan, M. A. (2010). Wilcoxon–Mann–Whitney or t-test?
+- Fisher, R. A. (1935). *The design of experiments.*
+
+---
+
+## 라이센스
+
+MIT License
+
+---
+
+## Author
+
+**Kangmin (강민)**
+
+📧 [GitHub Profile](https://github.com/FASTriver0714)
